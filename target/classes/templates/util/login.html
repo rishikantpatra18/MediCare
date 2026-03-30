@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Secure Login | MediCare Portal</title>
+
+	<!-- Bootstrap 5 CSS -->
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+
+	<!-- Font Awesome Icons -->
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+	<!-- Google Fonts -->
+	<link
+		href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
+		rel="stylesheet">
+
+	<!-- Animate CSS -->
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+
+	<style>
+		:root {
+			--primary: #2563eb;
+			--primary-dark: #1d4ed8;
+			--primary-light: #3b82f6;
+			--secondary: #10b981;
+			--secondary-dark: #059669;
+			--accent: #8b5cf6;
+			--dark: #0f172a;
+			--light: #f8fafc;
+			--gray: #64748b;
+			--gray-light: #e2e8f0;
+			--danger: #ef4444;
+			--warning: #f59e0b;
+			--success: #10b981;
+			--glass-bg: rgba(255, 255, 255, 0.85);
+			--glass-border: rgba(255, 255, 255, 0.3);
+		}
+
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		body {
+			font-family: 'Inter', sans-serif;
+			background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #fefce8 100%);
+			min-height: 100vh;
+			display: flex;
+			flex-direction: column;
+			color: var(--dark);
+			line-height: 1.6;
+			overflow-x: hidden;
+			position: relative;
+		}
+
+		/* Animated Background Elements */
+		.bg-shapes {
+			position: fixed;
+			width: 100%;
+			height: 100%;
+			z-index: -1;
+		}
+
+		.shape {
+			position: absolute;
+			border-radius: 50%;
+			opacity: 0.1;
+			filter: blur(40px);
+		}
+
+		.shape-1 {
+			width: 400px;
+			height: 400px;
+			background: var(--primary);
+			top: -100px;
+			left: -100px;
+			animation: float 25s infinite linear;
+		}
+
+		.shape-2 {
+			width: 300px;
+			height: 300px;
+			background: var(--accent);
+			bottom: -50px;
+			right: -50px;
+			animation: float 20s infinite linear reverse;
+		}
+
+		.shape-3 {
+			width: 200px;
+			height: 200px;
+			background: var(--secondary);
+			top: 50%;
+			left: 80%;
+			animation: float 15s infinite linear;
+		}
+
+		@keyframes float {
+
+			0%,
+			100% {
+				transform: translate(0, 0) rotate(0deg);
+			}
+
+			25% {
+				transform: translate(20px, 20px) rotate(90deg);
+			}
+
+			50% {
+				transform: translate(0, 40px) rotate(180deg);
+			}
+
+			75% {
+				transform: translate(-20px, 20px) rotate(270deg);
+			}
+		}
+
+		/* Emergency Banner */
+		.emergency-banner {
+			background: linear-gradient(90deg, var(--danger) 0%, #dc2626 100%);
+			color: white;
+			padding: 14px 0;
+			text-align: center;
+			font-weight: 600;
+			font-size: 0.95rem;
+			position: relative;
+			overflow: hidden;
+			box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+			z-index: 1000;
+		}
+
+		.emergency-banner::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: -100%;
+			width: 100%;
+			height: 100%;
+			background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+			animation: shimmer 3s infinite;
+		}
+
+		@keyframes shimmer {
+			100% {
+				left: 100%;
+			}
+		}
+
+		/* Navbar */
+		.navbar {
+			background: rgba(255, 255, 255, 0.98);
+			backdrop-filter: blur(10px);
+			border-bottom: 1px solid rgba(229, 231, 235, 0.8);
+			box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+			padding: 1.2rem 0;
+			position: sticky;
+			top: 0;
+			z-index: 1000;
+		}
+
+		.navbar-brand {
+			font-family: 'Poppins', sans-serif;
+			font-weight: 800;
+			font-size: 1.9rem;
+			color: var(--dark);
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			transition: all 0.3s ease;
+		}
+
+		.navbar-brand:hover {
+			transform: translateY(-2px);
+		}
+
+		.brand-icon {
+			background: linear-gradient(135deg, var(--primary), var(--accent));
+			-webkit-background-clip: text;
+			background-clip: text;
+			color: transparent;
+			font-size: 2.2rem;
+		}
+
+		.brand-name {
+			background: linear-gradient(135deg, var(--primary), var(--dark));
+			-webkit-background-clip: text;
+			background-clip: text;
+			color: transparent;
+			font-weight: 800;
+		}
+
+		.navbar-nav .nav-link {
+			font-weight: 600;
+			color: var(--gray);
+			transition: all 0.3s ease;
+			padding: 8px 18px;
+			position: relative;
+			border-radius: 8px;
+		}
+
+		.navbar-nav .nav-link:hover {
+			color: var(--primary);
+			background: rgba(37, 99, 235, 0.05);
+			transform: translateY(-2px);
+		}
+
+		.navbar-nav .nav-link.active {
+			color: var(--primary);
+			background: rgba(37, 99, 235, 0.1);
+		}
+
+		.navbar-nav .nav-link.active::after {
+			content: '';
+			position: absolute;
+			bottom: 0;
+			left: 50%;
+			transform: translateX(-50%);
+			width: 6px;
+			height: 6px;
+			border-radius: 50%;
+			background: var(--primary);
+		}
+
+		/* Main Login Container */
+		.login-container {
+			flex: 1;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: 2rem;
+			min-height: calc(100vh - 140px);
+			position: relative;
+		}
+
+		.login-wrapper {
+			display: grid;
+			grid-template-columns: 1.2fr 0.8fr;
+			max-width: 1200px;
+			width: 100%;
+			gap: 40px;
+			align-items: center;
+		}
+
+		/* Login Card */
+		.login-card {
+			background: var(--glass-bg);
+			backdrop-filter: blur(20px);
+			border-radius: 24px;
+			overflow: hidden;
+			box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+			border: 1px solid var(--glass-border);
+			animation: slideUp 0.8s ease-out;
+			transform-origin: bottom;
+		}
+
+		@keyframes slideUp {
+			from {
+				opacity: 0;
+				transform: translateY(40px);
+			}
+
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		.card-header {
+			background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+			padding: 40px 40px 30px;
+			color: white;
+			position: relative;
+			overflow: hidden;
+		}
+
+		.card-header::before {
+			content: '';
+			position: absolute;
+			top: -50%;
+			right: -50%;
+			width: 200%;
+			height: 200%;
+			background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+		}
+
+		.header-content {
+			position: relative;
+			z-index: 1;
+		}
+
+		.card-header h1 {
+			font-family: 'Poppins', sans-serif;
+			font-weight: 800;
+			font-size: 2.8rem;
+			margin-bottom: 10px;
+			line-height: 1.1;
+		}
+
+		.card-header p {
+			opacity: 0.9;
+			font-size: 1.1rem;
+			margin-bottom: 0;
+		}
+
+		.security-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			background: rgba(255, 255, 255, 0.2);
+			padding: 8px 16px;
+			border-radius: 50px;
+			margin-top: 20px;
+			font-size: 0.9rem;
+			font-weight: 500;
+		}
+
+		.card-body {
+			padding: 40px;
+		}
+
+		.login-form h3 {
+			font-family: 'Poppins', sans-serif;
+			font-weight: 700;
+			font-size: 1.8rem;
+			color: var(--dark);
+			margin-bottom: 10px;
+		}
+
+		.login-form>p {
+			color: var(--gray);
+			margin-bottom: 30px;
+			font-size: 1.05rem;
+		}
+
+		/* Form Elements */
+		.form-group {
+			margin-bottom: 25px;
+			position: relative;
+		}
+
+		.form-label {
+			font-weight: 600;
+			color: var(--dark);
+			margin-bottom: 10px;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 0.95rem;
+		}
+
+		.form-label i {
+			color: var(--primary);
+		}
+
+		.input-group {
+			position: relative;
+			border-radius: 12px;
+			overflow: hidden;
+			border: 2px solid var(--gray-light);
+			transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+			background: white;
+		}
+
+		.input-group:focus-within {
+			border-color: var(--primary);
+			box-shadow: 0 10px 20px rgba(37, 99, 235, 0.15);
+			transform: translateY(-2px);
+		}
+
+		.input-group-text {
+			background: var(--light);
+			border: none;
+			color: var(--gray);
+			padding: 0 20px;
+			font-size: 1.1rem;
+		}
+
+		.form-control {
+			border: none;
+			padding: 18px 20px;
+			font-size: 1rem;
+			background: white;
+			transition: all 0.3s ease;
+		}
+
+		.form-control:focus {
+			box-shadow: none;
+			background: white;
+		}
+
+		.form-control::placeholder {
+			color: #94a3b8;
+		}
+
+		.password-toggle {
+			position: absolute;
+			right: 15px;
+			top: 50%;
+			transform: translateY(-50%);
+			background: none;
+			border: none;
+			color: var(--gray);
+			cursor: pointer;
+			padding: 8px;
+			border-radius: 8px;
+			transition: all 0.3s ease;
+			z-index: 10;
+		}
+
+		.password-toggle:hover {
+			background: rgba(37, 99, 235, 0.1);
+			color: var(--primary);
+		}
+
+		/* Form Options */
+		.form-options {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 30px;
+		}
+
+		.remember-me {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.custom-checkbox {
+			width: 22px;
+			height: 22px;
+			border-radius: 6px;
+			border: 2px solid var(--gray-light);
+			background: white;
+			cursor: pointer;
+			position: relative;
+			transition: all 0.3s ease;
+		}
+
+		.custom-checkbox.checked {
+			background: var(--primary);
+			border-color: var(--primary);
+		}
+
+		.custom-checkbox.checked::after {
+			content: '\f00c';
+			font-family: 'Font Awesome 6 Free';
+			font-weight: 900;
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			transform: translate(-50%, -50%);
+			color: white;
+			font-size: 0.8rem;
+		}
+
+		.remember-me label {
+			color: var(--dark);
+			font-weight: 500;
+			cursor: pointer;
+			user-select: none;
+		}
+
+		.forgot-password a {
+			color: var(--primary);
+			text-decoration: none;
+			font-weight: 600;
+			font-size: 0.95rem;
+			transition: all 0.3s ease;
+			padding: 8px 0;
+			position: relative;
+		}
+
+		.forgot-password a::after {
+			content: '';
+			position: absolute;
+			bottom: 0;
+			left: 0;
+			width: 0;
+			height: 2px;
+			background: var(--primary);
+			transition: width 0.3s ease;
+		}
+
+		.forgot-password a:hover {
+			color: var(--primary-dark);
+		}
+
+		.forgot-password a:hover::after {
+			width: 100%;
+		}
+
+		/* Login Button */
+		.btn-login {
+			background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+			color: white;
+			border: none;
+			padding: 18px;
+			font-weight: 700;
+			font-size: 1.1rem;
+			border-radius: 12px;
+			transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+			width: 100%;
+			margin-bottom: 25px;
+			position: relative;
+			overflow: hidden;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 12px;
+		}
+
+		.btn-login::before {
+			content: '';
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: 0;
+			height: 0;
+			border-radius: 50%;
+			background: rgba(255, 255, 255, 0.3);
+			transform: translate(-50%, -50%);
+			transition: width 0.6s, height 0.6s;
+		}
+
+		.btn-login:hover::before {
+			width: 300px;
+			height: 300px;
+		}
+
+		.btn-login:hover {
+			transform: translateY(-5px);
+			box-shadow: 0 15px 30px rgba(37, 99, 235, 0.4);
+		}
+
+		.btn-login:active {
+			transform: translateY(0);
+		}
+
+		/* Divider */
+		.divider {
+			text-align: center;
+			position: relative;
+			margin: 30px 0;
+			color: var(--gray);
+		}
+
+		.divider::before {
+			content: '';
+			position: absolute;
+			top: 50%;
+			left: 0;
+			right: 0;
+			height: 1px;
+			background: var(--gray-light);
+			z-index: 1;
+		}
+
+		.divider span {
+			background: white;
+			padding: 0 20px;
+			position: relative;
+			z-index: 2;
+			font-size: 0.95rem;
+			font-weight: 500;
+		}
+
+		/* Social Login */
+		.social-login {
+			display: grid;
+			grid-template-columns: repeat(2, 1fr);
+			gap: 15px;
+			margin-bottom: 30px;
+		}
+
+		.btn-social {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 12px;
+			padding: 16px;
+			border: 2px solid var(--gray-light);
+			background: white;
+			border-radius: 12px;
+			font-weight: 600;
+			color: var(--dark);
+			transition: all 0.3s ease;
+			text-decoration: none;
+		}
+
+		.btn-social:hover {
+			border-color: var(--primary);
+			background: rgba(37, 99, 235, 0.05);
+			transform: translateY(-3px);
+			box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+		}
+
+		.btn-google {
+			color: #DB4437;
+		}
+
+		.btn-microsoft {
+			color: #00A4EF;
+		}
+
+		/* Alert Messages */
+		.alert {
+			border-radius: 12px;
+			padding: 18px 20px;
+			margin-bottom: 25px;
+			border: none;
+			display: flex;
+			align-items: center;
+			gap: 15px;
+			animation: slideIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+			position: relative;
+			overflow: hidden;
+		}
+
+		@keyframes slideIn {
+			from {
+				opacity: 0;
+				transform: translateX(-20px);
+			}
+
+			to {
+				opacity: 1;
+				transform: translateX(0);
+			}
+		}
+
+		.alert::before {
+			content: '';
+			position: absolute;
+			left: 0;
+			top: 0;
+			height: 100%;
+			width: 6px;
+		}
+
+		.alert-danger {
+			background: linear-gradient(90deg, rgba(239, 68, 68, 0.08) 0%, rgba(239, 68, 68, 0.04) 100%);
+			color: var(--danger);
+		}
+
+		.alert-danger::before {
+			background: var(--danger);
+		}
+
+		.alert-success {
+			background: linear-gradient(90deg, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0.04) 100%);
+			color: var(--success);
+		}
+
+		.alert-success::before {
+			background: var(--success);
+		}
+
+		.alert i {
+			font-size: 1.3rem;
+		}
+
+		.alert-content {
+			flex: 1;
+		}
+
+		/* Signup Prompt */
+		.signup-prompt {
+			text-align: center;
+			padding-top: 25px;
+			border-top: 1px solid var(--gray-light);
+			margin-top: 10px;
+		}
+
+		.signup-prompt p {
+			color: var(--gray);
+			margin-bottom: 10px;
+		}
+
+		.btn-signup {
+			display: inline-flex;
+			align-items: center;
+			gap: 10px;
+			background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+			color: white;
+			padding: 14px 28px;
+			border-radius: 12px;
+			font-weight: 700;
+			text-decoration: none;
+			transition: all 0.3s ease;
+			box-shadow: 0 8px 20px rgba(16, 185, 129, 0.2);
+		}
+
+		.btn-signup:hover {
+			transform: translateY(-3px);
+			box-shadow: 0 12px 25px rgba(16, 185, 129, 0.3);
+			color: white;
+		}
+
+		/* Info Panel */
+		.info-panel {
+			background: var(--glass-bg);
+			backdrop-filter: blur(20px);
+			border-radius: 24px;
+			padding: 40px;
+			border: 1px solid var(--glass-border);
+			box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.1);
+			animation: slideUp 0.8s ease-out 0.2s both;
+		}
+
+		.info-panel h3 {
+			font-family: 'Poppins', sans-serif;
+			font-weight: 700;
+			font-size: 1.8rem;
+			color: var(--dark);
+			margin-bottom: 25px;
+			position: relative;
+			padding-bottom: 15px;
+		}
+
+		.info-panel h3::after {
+			content: '';
+			position: absolute;
+			bottom: 0;
+			left: 0;
+			width: 50px;
+			height: 4px;
+			background: linear-gradient(90deg, var(--primary), var(--accent));
+			border-radius: 2px;
+		}
+
+		.features-list {
+			list-style: none;
+			padding: 0;
+			margin-bottom: 35px;
+		}
+
+		.features-list li {
+			display: flex;
+			align-items: flex-start;
+			gap: 15px;
+			margin-bottom: 22px;
+			padding: 15px;
+			border-radius: 12px;
+			transition: all 0.3s ease;
+		}
+
+		.features-list li:hover {
+			background: rgba(37, 99, 235, 0.05);
+			transform: translateX(5px);
+		}
+
+		.feature-icon {
+			width: 50px;
+			height: 50px;
+			border-radius: 12px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(139, 92, 246, 0.1));
+			color: var(--primary);
+			font-size: 1.3rem;
+			flex-shrink: 0;
+		}
+
+		.feature-content h5 {
+			font-weight: 700;
+			color: var(--dark);
+			margin-bottom: 5px;
+		}
+
+		.feature-content p {
+			color: var(--gray);
+			font-size: 0.95rem;
+			margin: 0;
+		}
+
+		/* Security Info */
+		.security-info {
+			background: rgba(37, 99, 235, 0.05);
+			border-radius: 16px;
+			padding: 25px;
+			border: 1px solid rgba(37, 99, 235, 0.1);
+		}
+
+		.security-info h5 {
+			font-weight: 700;
+			color: var(--primary);
+			margin-bottom: 15px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.security-info p {
+			color: var(--gray);
+			font-size: 0.9rem;
+			margin: 0;
+		}
+
+		/* Footer */
+		.footer {
+			background: var(--dark);
+			color: white;
+			padding: 25px 0;
+			text-align: center;
+			font-size: 0.9rem;
+			margin-top: auto;
+		}
+
+		.footer p {
+			margin: 0;
+			opacity: 0.8;
+		}
+
+		/* Responsive Design */
+		@media (max-width: 992px) {
+			.login-wrapper {
+				grid-template-columns: 1fr;
+				max-width: 700px;
+			}
+
+			.info-panel {
+				order: -1;
+			}
+		}
+
+		@media (max-width: 768px) {
+			.login-container {
+				padding: 1.5rem;
+			}
+
+			.card-header,
+			.card-body {
+				padding: 30px;
+			}
+
+			.card-header h1 {
+				font-size: 2.2rem;
+			}
+
+			.social-login {
+				grid-template-columns: 1fr;
+			}
+
+			.navbar-brand {
+				font-size: 1.6rem;
+			}
+
+			.emergency-banner {
+				font-size: 0.85rem;
+				padding: 12px 0;
+			}
+		}
+
+		@media (max-width: 576px) {
+
+			.card-header,
+			.card-body {
+				padding: 25px;
+			}
+
+			.form-options {
+				flex-direction: column;
+				align-items: flex-start;
+				gap: 15px;
+			}
+
+			.info-panel {
+				padding: 25px;
+			}
+
+			.features-list li {
+				flex-direction: column;
+				align-items: flex-start;
+				gap: 10px;
+			}
+		}
+	</style>
+</head>
+
+<body>
+	<!-- Background Shapes -->
+	<div class="bg-shapes">
+		<div class="shape shape-1"></div>
+		<div class="shape shape-2"></div>
+		<div class="shape shape-3"></div>
+	</div>
+
+	<!-- Emergency Banner -->
+	<div class="emergency-banner">
+		<i class="fas fa-phone-alt me-2"></i> 24/7 Emergency Hotline: <strong>1-800-MEDICARE</strong> (1-800-633-4227) |
+		<i class="fas fa-map-marker-alt ms-3 me-2"></i> Immediate Medical Assistance Available
+	</div>
+
+	<!-- Navigation Bar -->
+	<nav class="navbar navbar-expand-lg">
+		<div class="container">
+			<a class="navbar-brand" th:href="@{/}">
+				<i class="fas fa-heartbeat brand-icon"></i>
+				<span class="brand-name">MediCare</span>
+			</a>
+			<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+				<span class="navbar-toggler-icon"></span>
+			</button>
+
+		</div>
+	</nav>
+
+	<!-- Main Login Container -->
+	<div class="login-container">
+		<div class="container">
+			<div class="login-wrapper">
+				<!-- Login Form Card -->
+				<div class="login-card">
+					<div class="card-header">
+						<div class="header-content">
+							<h1>Secure Patient Portal</h1>
+							<p>Access your medical records, schedule appointments, and connect with your healthcare team
+							</p>
+							<div class="security-badge">
+								<i class="fas fa-shield-alt"></i>
+								<span>HIPAA Compliant & Bank-Level Security</span>
+							</div>
+						</div>
+					</div>
+
+					<div class="card-body">
+						<div class="login-form">
+							<h3>Sign In to Your Account</h3>
+							<p>Enter your credentials to access your personal health information</p>
+
+							<!-- Display error message if login fails -->
+							<div th:if="${param.error}" class="alert alert-danger">
+								<i class="fas fa-exclamation-triangle"></i>
+								<div class="alert-content">
+									<strong>Authentication Failed</strong><br>
+									Invalid email address or password. Please try again.
+								</div>
+							</div>
+
+							<!-- Display logout message if user just logged out -->
+							<div th:if="${param.logout}" class="alert alert-success">
+								<i class="fas fa-check-circle"></i>
+								<div class="alert-content">
+									<strong>Successfully Logged Out</strong><br>
+									You have been securely logged out of your account.
+								</div>
+							</div>
+
+							<form th:action="@{/loginreq}" method="post">
+								<div class="form-group">
+									<label for="email" class="form-label">
+										<i class="fas fa-envelope"></i>Email Address
+									</label>
+									<div class="input-group">
+										<span class="input-group-text"><i class="fas fa-user-circle"></i></span>
+										<input type="email" class="form-control" id="email" name="email"
+											placeholder="patient.name@example.com" required autocomplete="username">
+									</div>
+								</div>
+
+								<div class="form-group">
+									<label for="password" class="form-label">
+										<i class="fas fa-lock"></i>Password
+									</label>
+									<div class="input-group">
+										<span class="input-group-text"><i class="fas fa-key"></i></span>
+										<input type="password" class="form-control" id="password" name="password"
+											placeholder="Enter your secure password" required
+											autocomplete="current-password">
+										<button type="button" class="password-toggle" id="togglePassword">
+											<i class="fas fa-eye"></i>
+										</button>
+									</div>
+								</div>
+								<button type="submit" class="btn-login">
+									<i class="fas fa-sign-in-alt"></i>Access Medical Portal
+								</button>
+							</form>
+						</div>
+					</div>
+				</div>
+
+				<!-- Information Panel -->
+				<div class="info-panel">
+					<h3>Why Use Our Portal?</h3>
+
+					<ul class="features-list">
+						<li>
+							<div class="feature-icon">
+								<i class="fas fa-file-medical-alt"></i>
+							</div>
+							<div class="feature-content">
+								<h5>Medical Records Access</h5>
+								<p>View test results, prescriptions, and medical history anytime, anywhere</p>
+							</div>
+						</li>
+						<li>
+							<div class="feature-icon">
+								<i class="fas fa-calendar-check"></i>
+							</div>
+							<div class="feature-content">
+								<h5>Appointment Management</h5>
+								<p>Schedule, reschedule, or cancel appointments with your healthcare providers</p>
+							</div>
+						</li>
+						<li>
+							<div class="feature-icon">
+								<i class="fas fa-comment-medical"></i>
+							</div>
+							<div class="feature-content">
+								<h5>Secure Messaging</h5>
+								<p>Communicate directly with your care team through encrypted messages</p>
+							</div>
+						</li>
+						<li>
+							<div class="feature-icon">
+								<i class="fas fa-pills"></i>
+							</div>
+							<div class="feature-content">
+								<h5>Prescription Refills</h5>
+								<p>Request medication refills and manage your prescriptions online</p>
+							</div>
+						</li>
+					</ul>
+
+					<div class="security-info">
+						<h5>
+							<i class="fas fa-shield-check"></i>
+							Your Security is Our Priority
+						</h5>
+						<p>We use bank-level encryption and follow HIPAA guidelines to protect your health information.
+							All data is encrypted in transit and at rest.</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Footer -->
+	<footer class="footer">
+		<div class="container">
+			<p>&copy; 2023 MediCare Health Systems. All rights reserved. | <a href="#"
+					class="text-white text-decoration-underline">Privacy Policy</a> | <a href="#"
+					class="text-white text-decoration-underline">Terms of Service</a></p>
+		</div>
+	</footer>
+
+	<!-- Bootstrap JS with Popper -->
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+	<script>
+		// Toggle password visibility
+		const togglePassword = document.getElementById('togglePassword');
+		const passwordInput = document.getElementById('password');
+
+		togglePassword.addEventListener('click', function () {
+			const icon = this.querySelector('i');
+
+			if (passwordInput.type === 'password') {
+				passwordInput.type = 'text';
+				icon.classList.remove('fa-eye');
+				icon.classList.add('fa-eye-slash');
+			} else {
+				passwordInput.type = 'password';
+				icon.classList.remove('fa-eye-slash');
+				icon.classList.add('fa-eye');
+			}
+		});
+
+		// Custom checkbox functionality
+		const rememberCheckbox = document.getElementById('rememberCheckbox');
+		const rememberMeInput = document.getElementById('rememberMe');
+
+		rememberCheckbox.addEventListener('click', function () {
+			this.classList.toggle('checked');
+			rememberMeInput.checked = !rememberMeInput.checked;
+		});
+
+		// Forgot password link handler
+		document.getElementById('forgotPasswordLink').addEventListener('click', function (e) {
+			e.preventDefault();
+			alert('Password reset instructions will be sent to your registered email address.');
+		});
+
+		// Add focus effects to input groups
+		const inputs = document.querySelectorAll('.form-control');
+		inputs.forEach(input => {
+			input.addEventListener('focus', function () {
+				this.closest('.input-group').style.borderColor = 'var(--primary)';
+				this.closest('.input-group').style.boxShadow = '0 10px 20px rgba(37, 99, 235, 0.15)';
+				this.closest('.input-group').style.transform = 'translateY(-2px)';
+			});
+
+			input.addEventListener('blur', function () {
+				this.closest('.input-group').style.borderColor = 'var(--gray-light)';
+				this.closest('.input-group').style.boxShadow = 'none';
+				this.closest('.input-group').style.transform = 'translateY(0)';
+			});
+		});
+
+		// Add hover effect to feature items
+		const featureItems = document.querySelectorAll('.features-list li');
+		featureItems.forEach(item => {
+			item.addEventListener('mouseenter', function () {
+				this.style.transform = 'translateX(5px)';
+			});
+
+			item.addEventListener('mouseleave', function () {
+				this.style.transform = 'translateX(0)';
+			});
+		});
+
+		// Form submission animation
+		const loginForm = document.querySelector('form');
+		loginForm.addEventListener('submit', function (e) {
+			const submitBtn = this.querySelector('.btn-login');
+			submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
+			submitBtn.disabled = true;
+
+			// In a real application, this would be handled by the server
+			// This is just for visual feedback
+			setTimeout(() => {
+				submitBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Access Medical Portal';
+				submitBtn.disabled = false;
+			}, 2000);
+		});
+
+		// Initialize with animations
+		document.addEventListener('DOMContentLoaded', function () {
+			// Add animation to login card
+			const loginCard = document.querySelector('.login-card');
+			loginCard.style.animation = 'slideUp 0.8s ease-out';
+
+			// Add animation to info panel
+			const infoPanel = document.querySelector('.info-panel');
+			infoPanel.style.animation = 'slideUp 0.8s ease-out 0.2s both';
+		});
+	</script>
+</body>
+
+</html>

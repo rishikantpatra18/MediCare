@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Dashboard | Medicare</title>
+
+	<!-- Font Awesome Icons -->
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+	<!-- Google Fonts -->
+	<link
+		href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap"
+		rel="stylesheet">
+
+	<style>
+		:root {
+			--primary-color: #2c7be5;
+			--secondary-color: #6e8bff;
+			--accent-color: #00d97e;
+			--sidebar-bg: #ffffff;
+			--topnav-bg: #ffffff;
+			--body-bg: #f9fbfd;
+			--text-primary: #2d3748;
+			--text-secondary: #718096;
+			--border-color: #e2e8f0;
+			--sidebar-width: 260px;
+			--topnav-height: 70px;
+			--transition-speed: 0.3s;
+			--box-shadow: 0 0.75rem 1.5rem rgba(18, 38, 63, 0.03);
+		}
+
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		body {
+			font-family: 'Poppins', sans-serif;
+			background-color: var(--body-bg);
+			color: var(--text-primary);
+			overflow-x: hidden;
+		}
+
+		/* Top Navigation Bar */
+		.topnav {
+			position: fixed;
+			top: 0;
+			left: 0;
+			right: 0;
+			height: var(--topnav-height);
+			background-color: var(--topnav-bg);
+			box-shadow: var(--box-shadow);
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 0 25px;
+			z-index: 1000;
+		}
+
+		.logo-container {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+		}
+
+		.logo-icon {
+			width: 40px;
+			height: 40px;
+			background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+			border-radius: 10px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: white;
+			font-size: 20px;
+		}
+
+		.logo-text {
+			font-size: 24px;
+			font-weight: 700;
+			background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+			-webkit-background-clip: text;
+			background-clip: text;
+			color: transparent;
+			letter-spacing: -0.5px;
+		}
+
+		.search-bar {
+			flex: 0 1 500px;
+			margin: 0 20px;
+		}
+
+		.search-container {
+			position: relative;
+		}
+
+		.search-input {
+			width: 100%;
+			padding: 12px 20px 12px 45px;
+			border: 1px solid var(--border-color);
+			border-radius: 50px;
+			font-size: 14px;
+			transition: all var(--transition-speed);
+			background-color: #f8fafc;
+		}
+
+		.search-input:focus {
+			outline: none;
+			border-color: var(--primary-color);
+			box-shadow: 0 0 0 3px rgba(44, 123, 229, 0.1);
+		}
+
+		.search-icon {
+			position: absolute;
+			left: 18px;
+			top: 50%;
+			transform: translateY(-50%);
+			color: var(--text-secondary);
+		}
+
+		.topnav-right {
+			display: flex;
+			align-items: center;
+			gap: 20px;
+		}
+
+		.notification-bell {
+			position: relative;
+			cursor: pointer;
+			font-size: 20px;
+			color: var(--text-secondary);
+			padding: 8px;
+			border-radius: 50%;
+			transition: all var(--transition-speed);
+		}
+
+		.notification-bell:hover {
+			background-color: #f1f5f9;
+			color: var(--primary-color);
+		}
+
+		.notification-count {
+			position: absolute;
+			top: 0;
+			right: 0;
+			background-color: #f44336;
+			color: white;
+			font-size: 10px;
+			width: 16px;
+			height: 16px;
+			border-radius: 50%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.user-profile {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			cursor: pointer;
+			padding: 5px 10px;
+			border-radius: 50px;
+			transition: all var(--transition-speed);
+		}
+
+		.user-profile:hover {
+			background-color: #f1f5f9;
+		}
+
+		.avatar {
+			width: 40px;
+			height: 40px;
+			border-radius: 50%;
+			object-fit: cover;
+			border: 2px solid var(--primary-color);
+		}
+
+		.user-info {
+			display: flex;
+			flex-direction: column;
+		}
+
+		.user-name {
+			font-weight: 600;
+			font-size: 14px;
+		}
+
+		.user-role {
+			font-size: 12px;
+			color: var(--text-secondary);
+		}
+
+		/* Sidebar */
+		.sidebar {
+			position: fixed;
+			top: var(--topnav-height);
+			left: 0;
+			width: var(--sidebar-width);
+			height: calc(100vh - var(--topnav-height));
+			background-color: var(--sidebar-bg);
+			box-shadow: var(--box-shadow);
+			padding: 25px 0;
+			overflow-y: auto;
+			transition: all var(--transition-speed);
+			z-index: 999;
+		}
+
+		.sidebar-menu {
+			list-style: none;
+			padding: 0 15px;
+		}
+
+		.menu-title {
+			font-size: 12px;
+			font-weight: 600;
+			color: var(--text-secondary);
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			margin: 25px 0 10px 15px;
+		}
+
+		.menu-item {
+			margin-bottom: 5px;
+		}
+
+		.menu-link {
+			display: flex;
+			align-items: center;
+			padding: 14px 15px;
+			border-radius: 10px;
+			color: var(--text-primary);
+			text-decoration: none;
+			transition: all var(--transition-speed);
+			font-weight: 500;
+		}
+
+		.menu-link:hover {
+			background-color: #f1f5f9;
+			color: var(--primary-color);
+		}
+
+		.menu-link.active {
+			background-color: rgba(44, 123, 229, 0.1);
+			color: var(--primary-color);
+			border-left: 4px solid var(--primary-color);
+		}
+
+		.menu-icon {
+			width: 20px;
+			margin-right: 12px;
+			font-size: 18px;
+			text-align: center;
+		}
+
+		.menu-text {
+			font-size: 15px;
+		}
+
+		.menu-badge {
+			margin-left: auto;
+			background-color: var(--accent-color);
+			color: white;
+			font-size: 10px;
+			padding: 3px 8px;
+			border-radius: 10px;
+		}
+
+		/* Main Content */
+		.main-content {
+			margin-top: var(--topnav-height);
+			margin-left: var(--sidebar-width);
+			padding: 30px;
+			transition: all var(--transition-speed);
+		}
+
+		.page-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 30px;
+		}
+
+		.page-title {
+			font-size: 28px;
+			font-weight: 700;
+			color: var(--text-primary);
+		}
+
+		.page-subtitle {
+			font-size: 16px;
+			color: var(--text-secondary);
+			margin-top: 5px;
+		}
+
+		.btn-primary {
+			background-color: var(--primary-color);
+			color: white;
+			border: none;
+			padding: 12px 24px;
+			border-radius: 8px;
+			font-weight: 600;
+			cursor: pointer;
+			transition: all var(--transition-speed);
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		.btn-primary:hover {
+			background-color: #1c6bd6;
+			transform: translateY(-2px);
+			box-shadow: 0 5px 15px rgba(44, 123, 229, 0.2);
+		}
+
+		/* Dashboard Cards */
+		.dashboard-cards {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+			gap: 25px;
+			margin-bottom: 40px;
+		}
+
+		.card {
+			background-color: white;
+			border-radius: 15px;
+			padding: 25px;
+			box-shadow: var(--box-shadow);
+			transition: all var(--transition-speed);
+			border: 1px solid var(--border-color);
+		}
+
+		.card:hover {
+			transform: translateY(-5px);
+			box-shadow: 0 10px 25px rgba(18, 38, 63, 0.1);
+		}
+
+		.card-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 15px;
+		}
+
+		.card-title {
+			font-size: 16px;
+			font-weight: 600;
+			color: var(--text-secondary);
+		}
+
+		.card-icon {
+			width: 50px;
+			height: 50px;
+			border-radius: 12px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 22px;
+			color: white;
+		}
+
+		.card-content {
+			margin-top: 15px;
+		}
+
+		.card-value {
+			font-size: 32px;
+			font-weight: 700;
+			color: var(--text-primary);
+		}
+
+		.card-change {
+			font-size: 14px;
+			margin-top: 5px;
+			display: flex;
+			align-items: center;
+			gap: 5px;
+		}
+
+		.positive {
+			color: var(--accent-color);
+		}
+
+		.negative {
+			color: #f44336;
+		}
+
+		/* Recent Appointments */
+		.recent-appointments {
+			background-color: white;
+			border-radius: 15px;
+			padding: 25px;
+			box-shadow: var(--box-shadow);
+			margin-bottom: 40px;
+		}
+
+		.section-title {
+			font-size: 20px;
+			font-weight: 700;
+			margin-bottom: 20px;
+			color: var(--text-primary);
+		}
+
+		.table-container {
+			overflow-x: auto;
+		}
+
+		.appointment-table {
+			width: 100%;
+			border-collapse: collapse;
+		}
+
+		.appointment-table th {
+			text-align: left;
+			padding: 15px;
+			font-weight: 600;
+			color: var(--text-secondary);
+			border-bottom: 1px solid var(--border-color);
+		}
+
+		.appointment-table td {
+			padding: 15px;
+			border-bottom: 1px solid var(--border-color);
+		}
+
+		.appointment-table tr:last-child td {
+			border-bottom: none;
+		}
+
+		.status-badge {
+			padding: 5px 12px;
+			border-radius: 20px;
+			font-size: 12px;
+			font-weight: 600;
+		}
+
+		.status-confirmed {
+			background-color: rgba(0, 217, 126, 0.1);
+			color: var(--accent-color);
+		}
+
+		.status-pending {
+			background-color: rgba(255, 193, 7, 0.1);
+			color: #ffc107;
+		}
+
+		/* Quick Stats */
+		.quick-stats {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 25px;
+			margin-bottom: 40px;
+		}
+
+		.stat-item {
+			display: flex;
+			align-items: center;
+			gap: 15px;
+			background-color: white;
+			border-radius: 15px;
+			padding: 20px;
+			box-shadow: var(--box-shadow);
+		}
+
+		.stat-icon {
+			width: 50px;
+			height: 50px;
+			border-radius: 12px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 22px;
+		}
+
+		.stat-info h3 {
+			font-size: 24px;
+			font-weight: 700;
+		}
+
+		.stat-info p {
+			font-size: 14px;
+			color: var(--text-secondary);
+		}
+
+		/* Responsive */
+		@media (max-width: 992px) {
+			.sidebar {
+				transform: translateX(-100%);
+				box-shadow: none;
+			}
+
+			.sidebar.active {
+				transform: translateX(0);
+				box-shadow: var(--box-shadow);
+			}
+
+			.main-content {
+				margin-left: 0;
+			}
+
+			.menu-toggle {
+				display: block;
+				font-size: 24px;
+				cursor: pointer;
+				color: var(--text-primary);
+			}
+
+			.search-bar {
+				display: none;
+			}
+		}
+
+		.menu-toggle {
+			display: none;
+		}
+
+		/* Footer */
+		.footer {
+			margin-top: 40px;
+			text-align: center;
+			padding: 20px;
+			color: var(--text-secondary);
+			font-size: 14px;
+			border-top: 1px solid var(--border-color);
+		}
+	</style>
+</head>
+
+<body>
+	<!-- Top Navigation Bar -->
+	<nav class="topnav">
+		<div class="logo-container">
+			<div class="menu-toggle" id="menuToggle">
+				<i class="fas fa-bars"></i>
+			</div>
+			<div class="logo-icon">
+				<i class="fas fa-heartbeat"></i>
+			</div>
+			<div class="logo-text">Medicare</div>
+		</div>
+
+		<div class="topnav-right">
+			<div class="user-profile">
+				<div class="user-avatar" id="userMenu">
+					<i class="fa-solid fa-user"></i>
+				</div>
+				<div class="user-info">
+					<span class="user-name" th:text="${LoginuserBean.loginFullName}"></span>
+					<span class="user-role" th:text="${LoginuserBean.loginSpecialization}"></span>
+				</div>
+				<i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+			</div>
+		</div>
+	</nav>
+
+	<!-- Sidebar -->
+	<aside class="sidebar" id="sidebar">
+		<ul class="sidebar-menu">
+			<li class="menu-title">Main Menu</li>
+
+			<li class="menu-item">
+				<a href="/dashboard" class="menu-link active">
+					<span class="menu-icon"><i class="fas fa-home"></i></span>
+					<span class="menu-text">Dashboard</span>
+				</a>
+			</li>
+
+			<li class="menu-item">
+				<a href="/allappointment" class="menu-link">
+					<span class="menu-icon"><i class="fas fa-calendar-check"></i></span>
+					<span class="menu-text">Appointments</span>
+				</a>
+			</li>
+
+			<li class="menu-item">
+				<a href="/newuser" class="menu-link">
+					<span class="menu-icon"><i class="fas fa-user-injured"></i></span>
+					<span class="menu-text">new Staff</span>
+				</a>
+			</li>
+
+			<li class="menu-item">
+				<a href="/allstaff" class="menu-link">
+					<span class="menu-icon"><i class="fas fa-users"></i></span>
+					<span class="menu-text">Staff List</span>
+				</a>
+			</li>
+
+			<li class="menu-item">
+				<a href="/logout" class="menu-link">
+					<span class="menu-icon"><i class="fas fa-sign-out-alt"></i></span>
+					<span class="menu-text">Logout</span>
+				</a>
+			</li>
+		</ul>
+	</aside>
+
+	<!-- Main Content -->
+	<main class="main-content" id="mainContent">
+		<div class="page-header">
+			<div>
+				<h1 class="page-title">
+					Welcome back, <span th:text="${LoginuserBean.loginFullName}"></span>
+				</h1>
+				<p class="page-subtitle">Here's what's happening with your patients today.</p>
+			</div>
+		</div>
+
+		<!-- Dashboard Cards -->
+		<div class="dashboard-cards">
+			<div class="card">
+				<div class="card-header">
+					<h3 class="card-title">Total Patients</h3>
+					<div class="card-icon" style="background-color: #2c7be5;">
+						<i class="fas fa-user-injured"></i>
+					</div>
+				</div>
+				<div class="card-content">
+					<div class="card-value">1,254</div>
+					<div class="card-change positive">
+						<i class="fas fa-arrow-up"></i>
+						<span>12% increase from last month</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="card">
+				<div class="card-header">
+					<h3 class="card-title">Today's Appointments</h3>
+					<div class="card-icon" style="background-color: #00d97e;">
+						<i class="fas fa-calendar-check"></i>
+					</div>
+				</div>
+				<div class="card-content">
+					<div class="card-value">18</div>
+					<div class="card-change negative">
+						<i class="fas fa-arrow-down"></i>
+						<span>2 less than yesterday</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="card">
+				<div class="card-header">
+					<h3 class="card-title">Pending Prescriptions</h3>
+					<div class="card-icon" style="background-color: #6e8bff;">
+						<i class="fas fa-pills"></i>
+					</div>
+				</div>
+				<div class="card-content">
+					<div class="card-value">24</div>
+					<div class="card-change positive">
+						<i class="fas fa-arrow-up"></i>
+						<span>5 new requests today</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="card">
+				<div class="card-header">
+					<h3 class="card-title">Hospital Revenue</h3>
+					<div class="card-icon" style="background-color: #f6c343;">
+						<i class="fas fa-dollar-sign"></i>
+					</div>
+				</div>
+				<div class="card-content">
+					<div class="card-value">$42,580</div>
+					<div class="card-change positive">
+						<i class="fas fa-arrow-up"></i>
+						<span>8% increase from last month</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Quick Stats -->
+		<div class="quick-stats">
+			<div class="stat-item">
+				<div class="stat-icon" style="background-color: rgba(44, 123, 229, 0.1); color: #2c7be5;">
+					<i class="fas fa-stethoscope"></i>
+				</div>
+				<div class="stat-info">
+					<h3>42</h3>
+					<p>Consultations Today</p>
+				</div>
+			</div>
+
+			<div class="stat-item">
+				<div class="stat-icon" style="background-color: rgba(0, 217, 126, 0.1); color: #00d97e;">
+					<i class="fas fa-procedures"></i>
+				</div>
+				<div class="stat-info">
+					<h3>8</h3>
+					<p>Surgeries Scheduled</p>
+				</div>
+			</div>
+
+			<div class="stat-item">
+				<div class="stat-icon" style="background-color: rgba(110, 139, 255, 0.1); color: #6e8bff;">
+					<i class="fas fa-bed"></i>
+				</div>
+				<div class="stat-info">
+					<h3>156</h3>
+					<p>Available Beds</p>
+				</div>
+			</div>
+
+			<div class="stat-item">
+				<div class="stat-icon" style="background-color: rgba(246, 195, 67, 0.1); color: #f6c343;">
+					<i class="fas fa-user-md"></i>
+				</div>
+				<div class="stat-info">
+					<h3>48</h3>
+					<p>Doctors Available</p>
+				</div>
+			</div>
+		</div>
+
+		<!-- Recent Appointments -->
+		<div class="recent-appointments">
+			<h2 class="section-title">Recent Appointments</h2>
+			<div class="table-container">
+				<table class="appointment-table">
+					<thead>
+						<tr>
+							<th>Patient Name</th>
+							<th>Appointment ID</th>
+							<th>Date & Time</th>
+							<th>Department</th>
+							<th>Status</th>
+							<th>Action</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>Michael Johnson</td>
+							<td>APT-001245</td>
+							<td>Today, 10:30 AM</td>
+							<td>Cardiology</td>
+							<td><span class="status-badge status-confirmed">Confirmed</span></td>
+							<td><button class="btn-primary" style="padding: 8px 16px; font-size: 12px;">View</button>
+							</td>
+						</tr>
+						<tr>
+							<td>Sarah Williams</td>
+							<td>APT-001246</td>
+							<td>Today, 11:45 AM</td>
+							<td>Orthopedics</td>
+							<td><span class="status-badge status-pending">Pending</span></td>
+							<td><button class="btn-primary" style="padding: 8px 16px; font-size: 12px;">View</button>
+							</td>
+						</tr>
+						<tr>
+							<td>Robert Brown</td>
+							<td>APT-001247</td>
+							<td>Today, 2:15 PM</td>
+							<td>Neurology</td>
+							<td><span class="status-badge status-confirmed">Confirmed</span></td>
+							<td><button class="btn-primary" style="padding: 8px 16px; font-size: 12px;">View</button>
+							</td>
+						</tr>
+						<tr>
+							<td>Emily Davis</td>
+							<td>APT-001248</td>
+							<td>Tomorrow, 9:00 AM</td>
+							<td>Pediatrics</td>
+							<td><span class="status-badge status-confirmed">Confirmed</span></td>
+							<td><button class="btn-primary" style="padding: 8px 16px; font-size: 12px;">View</button>
+							</td>
+						</tr>
+						<tr>
+							<td>James Wilson</td>
+							<td>APT-001249</td>
+							<td>Tomorrow, 11:30 AM</td>
+							<td>Dermatology</td>
+							<td><span class="status-badge status-pending">Pending</span></td>
+							<td><button class="btn-primary" style="padding: 8px 16px; font-size: 12px;">View</button>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<!-- Footer -->
+		<div class="footer">
+			<p>© 2023 Medicare Healthcare System. All rights reserved.</p>
+			<p>Version 2.1.0 | Last updated: November 15, 2023</p>
+		</div>
+	</main>
+
+	<script>
+		// Toggle sidebar on mobile
+		document.getElementById('menuToggle').addEventListener('click', function () {
+			document.getElementById('sidebar').classList.toggle('active');
+		});
+
+		// Close sidebar when clicking outside on mobile
+		document.addEventListener('click', function (event) {
+			const sidebar = document.getElementById('sidebar');
+			const menuToggle = document.getElementById('menuToggle');
+			const isClickInsideSidebar = sidebar.contains(event.target);
+			const isClickOnToggle = menuToggle.contains(event.target);
+
+			if (window.innerWidth <= 992 && !isClickInsideSidebar && !isClickOnToggle) {
+				sidebar.classList.remove('active');
+			}
+		});
+
+		// Update notification count (example)
+		function updateNotificationCount(count) {
+			const notificationCount = document.querySelector('.notification-count');
+			notificationCount.textContent = count;
+		}
+
+		// Example: Update notification count after 5 seconds
+		setTimeout(() => {
+			updateNotificationCount(5);
+		}, 5000);
+
+		// Handle search functionality
+		const searchInput = document.querySelector('.search-input');
+		searchInput.addEventListener('keypress', function (e) {
+			if (e.key === 'Enter') {
+				alert('Searching for: ' + this.value);
+				// In a real application, you would submit a search request here
+			}
+		});
+
+		// Handle user profile dropdown click
+		const userProfile = document.querySelector('.user-profile');
+		userProfile.addEventListener('click', function () {
+			alert('Profile menu would open here');
+			// In a real application, you would show a dropdown menu here
+		});
+
+		// Handle notification bell click
+		const notificationBell = document.querySelector('.notification-bell');
+		notificationBell.addEventListener('click', function () {
+			alert('Notifications panel would open here');
+			// In a real application, you would show a notifications panel here
+		});
+
+		// Add active class to clicked menu item
+		const menuLinks = document.querySelectorAll('.menu-link');
+		menuLinks.forEach(link => {
+			link.addEventListener('click', function (e) {
+				if (!this.classList.contains('active')) {
+					menuLinks.forEach(item => item.classList.remove('active'));
+					this.classList.add('active');
+
+					// In a real application, you would navigate to the clicked page
+					// For demo, we'll prevent navigation
+					e.preventDefault();
+				}
+			});
+		});
+	</script>
+</body>
+
+</html>

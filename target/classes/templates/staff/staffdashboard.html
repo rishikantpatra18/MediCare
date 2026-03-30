@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Dashboard | Medicare</title>
+
+	<!-- Font Awesome Icons -->
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+	<!-- Google Fonts -->
+	<link
+		href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap"
+		rel="stylesheet">
+
+	<!-- Chart.js -->
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+	<style>
+		:root {
+			--primary-color: #2c7be5;
+			--secondary-color: #6e8bff;
+			--accent-color: #00d97e;
+			--sidebar-bg: #ffffff;
+			--topnav-bg: #ffffff;
+			--body-bg: #f9fbfd;
+			--text-primary: #2d3748;
+			--text-secondary: #718096;
+			--border-color: #e2e8f0;
+			--sidebar-width: 260px;
+			--topnav-height: 70px;
+			--transition-speed: 0.3s;
+			--box-shadow: 0 0.75rem 1.5rem rgba(18, 38, 63, 0.03);
+			--card-hover-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+		}
+
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		body {
+			font-family: 'Poppins', sans-serif;
+			background-color: var(--body-bg);
+			color: var(--text-primary);
+			overflow-x: hidden;
+		}
+
+		/* Top Navigation Bar */
+		.topnav {
+			position: fixed;
+			top: 0;
+			left: 0;
+			right: 0;
+			height: var(--topnav-height);
+			background-color: var(--topnav-bg);
+			box-shadow: var(--box-shadow);
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 0 25px;
+			z-index: 1000;
+		}
+
+		.logo-container {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+		}
+
+		.logo-icon {
+			width: 40px;
+			height: 40px;
+			background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+			border-radius: 10px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: white;
+			font-size: 20px;
+		}
+
+		.logo-text {
+			font-size: 24px;
+			font-weight: 700;
+			background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+			-webkit-background-clip: text;
+			background-clip: text;
+			color: transparent;
+			letter-spacing: -0.5px;
+		}
+
+		.topnav-right {
+			display: flex;
+			align-items: center;
+			gap: 20px;
+		}
+
+		.user-profile {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			cursor: pointer;
+			padding: 5px 10px;
+			border-radius: 50px;
+			transition: all var(--transition-speed);
+		}
+
+		.user-profile:hover {
+			background-color: #f1f5f9;
+		}
+
+		.user-avatar {
+			width: 40px;
+			height: 40px;
+			border-radius: 50%;
+			background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: white;
+			font-size: 18px;
+		}
+
+		.user-info {
+			display: flex;
+			flex-direction: column;
+		}
+
+		.user-name {
+			font-weight: 600;
+			font-size: 14px;
+		}
+
+		.user-role {
+			font-size: 12px;
+			color: var(--text-secondary);
+		}
+
+		/* Sidebar */
+		.sidebar {
+			position: fixed;
+			top: var(--topnav-height);
+			left: 0;
+			width: var(--sidebar-width);
+			height: calc(100vh - var(--topnav-height));
+			background-color: var(--sidebar-bg);
+			box-shadow: var(--box-shadow);
+			padding: 25px 0;
+			overflow-y: auto;
+			transition: all var(--transition-speed);
+			z-index: 999;
+		}
+
+		.sidebar-menu {
+			list-style: none;
+			padding: 0 15px;
+		}
+
+		.menu-title {
+			font-size: 12px;
+			font-weight: 600;
+			color: var(--text-secondary);
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			margin: 25px 0 10px 15px;
+		}
+
+		.menu-item {
+			margin-bottom: 5px;
+		}
+
+		.menu-link {
+			display: flex;
+			align-items: center;
+			padding: 14px 15px;
+			border-radius: 10px;
+			color: var(--text-primary);
+			text-decoration: none;
+			transition: all var(--transition-speed);
+			font-weight: 500;
+		}
+
+		.menu-link:hover {
+			background-color: #f1f5f9;
+			color: var(--primary-color);
+		}
+
+		.menu-link.active {
+			background-color: rgba(44, 123, 229, 0.1);
+			color: var(--primary-color);
+			border-left: 4px solid var(--primary-color);
+		}
+
+		.menu-icon {
+			width: 20px;
+			margin-right: 12px;
+			font-size: 18px;
+			text-align: center;
+		}
+
+		.menu-text {
+			font-size: 15px;
+		}
+
+		/* Main Content */
+		.main-content {
+			margin-top: var(--topnav-height);
+			margin-left: var(--sidebar-width);
+			padding: 30px;
+			transition: all var(--transition-speed);
+		}
+
+		.page-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 30px;
+		}
+
+		.page-title {
+			font-size: 28px;
+			font-weight: 700;
+			color: var(--text-primary);
+		}
+
+		.page-subtitle {
+			font-size: 16px;
+			color: var(--text-secondary);
+			margin-top: 5px;
+		}
+
+		/* Chart Cards */
+		.charts-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+			gap: 25px;
+			margin-top: 20px;
+			margin-bottom: 40px;
+		}
+
+		.chart-card {
+			background-color: white;
+			border-radius: 20px;
+			padding: 20px 15px 15px 15px;
+			box-shadow: var(--box-shadow);
+			border: 1px solid var(--border-color);
+			transition: all 0.3s ease;
+			display: flex;
+			flex-direction: column;
+		}
+
+		.chart-card:hover {
+			transform: translateY(-6px);
+			box-shadow: var(--card-hover-shadow);
+			border-color: transparent;
+		}
+
+		.card-header {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			margin-bottom: 15px;
+			padding-bottom: 10px;
+			border-bottom: 1px dashed var(--border-color);
+		}
+
+		.card-icon {
+			width: 40px;
+			height: 40px;
+			border-radius: 12px;
+			background: linear-gradient(135deg, rgba(44, 123, 229, 0.1), rgba(110, 139, 255, 0.1));
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: var(--primary-color);
+			font-size: 20px;
+		}
+
+		.card-header h3 {
+			font-size: 18px;
+			font-weight: 600;
+			color: var(--text-primary);
+			margin: 0;
+			flex: 1;
+		}
+
+		.chart-container {
+			position: relative;
+			height: 200px;
+			width: 100%;
+			margin: 10px 0 15px 0;
+		}
+
+		.chart-summary {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			padding-top: 10px;
+			border-top: 1px solid var(--border-color);
+			font-size: 14px;
+			color: var(--text-secondary);
+		}
+
+		.total-count {
+			font-weight: 600;
+			color: var(--text-primary);
+			background: #f1f5f9;
+			padding: 4px 12px;
+			border-radius: 30px;
+		}
+
+		.percentage-info {
+			display: flex;
+			align-items: center;
+			gap: 5px;
+		}
+
+		.percentage-info i {
+			color: var(--accent-color);
+			font-size: 12px;
+		}
+
+		/* Menu Toggle for mobile */
+		.menu-toggle {
+			display: none;
+			font-size: 24px;
+			cursor: pointer;
+			color: var(--text-primary);
+		}
+
+		/* Footer */
+		.footer {
+			margin-top: 40px;
+			text-align: center;
+			padding: 20px;
+			color: var(--text-secondary);
+			font-size: 14px;
+			border-top: 1px solid var(--border-color);
+		}
+
+		/* Responsive */
+		@media (max-width: 992px) {
+			.sidebar {
+				transform: translateX(-100%);
+				box-shadow: none;
+			}
+
+			.sidebar.active {
+				transform: translateX(0);
+				box-shadow: var(--box-shadow);
+			}
+
+			.main-content {
+				margin-left: 0;
+			}
+
+			.menu-toggle {
+				display: block;
+			}
+
+			.user-info {
+				display: none;
+			}
+		}
+	</style>
+</head>
+
+<body>
+	<!-- Top Navigation Bar -->
+	<nav class="topnav">
+		<div class="logo-container">
+			<div class="menu-toggle" id="menuToggle">
+				<i class="fas fa-bars"></i>
+			</div>
+			<div class="logo-icon">
+				<i class="fas fa-heartbeat"></i>
+			</div>
+			<div class="logo-text">Medicare</div>
+		</div>
+
+		<div class="topnav-right">
+			<div class="user-profile">
+				<div class="user-avatar">
+					<i class="fa-solid fa-user"></i>
+				</div>
+				<div class="user-info">
+					<span class="user-name" th:text="${LoginuserBean.loginFullName}"></span>
+					<span class="user-role" th:text="${LoginuserBean.loginSpecialization}"></span>
+				</div>
+				<i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+			</div>
+		</div>
+	</nav>
+
+	<!-- Sidebar -->
+	<aside class="sidebar" id="sidebar">
+		<ul class="sidebar-menu">
+			<li class="menu-title">Main Menu</li>
+			<li class="menu-item">
+				<a href="/employeedashboard" class="menu-link">
+					<span class="menu-icon"><i class="fas fa-home"></i></span>
+					<span class="menu-text">Dashboard</span>
+				</a>
+			</li>
+			<li class="menu-item">
+				<a href="/newpatient" class="menu-link active">
+					<span class="menu-icon"><i class="fas fa-user-plus"></i></span>
+					<span class="menu-text">New Patient</span>
+				</a>
+			</li>
+			<li class="menu-title">Management</li>
+			<li class="menu-item">
+				<a href="/patientlist" class="menu-link">
+					<span class="menu-icon"><i class="fas fa-users"></i></span>
+					<span class="menu-text">All Patients</span>
+				</a>
+			</li>
+			<li class="menu-item">
+				<a href="/appointmentlist" class="menu-link">
+					<span class="menu-icon"><i class="fas fa-calendar-check"></i></span>
+					<span class="menu-text">Appointments</span>
+				</a>
+			</li>
+			<li class="menu-item">
+				<a href="/allprescriptions" class="menu-link">
+					<span class="menu-icon"><i class="fas fa-prescription"></i></span>
+					<span class="menu-text">Prescriptions</span>
+				</a>
+			</li>
+			<li class="menu-item">
+				<a href="/logout" class="menu-link">
+					<span class="menu-icon"><i class="fas fa-sign-out-alt"></i></span>
+					<span class="menu-text">Logout</span>
+				</a>
+			</li>
+		</ul>
+	</aside>
+
+	<!-- Main Content -->
+	<main class="main-content" id="mainContent">
+		<div class="page-header">
+			<div>
+				<h1 class="page-title">
+					Welcome back, <span th:text="${LoginuserBean.loginFullName}"></span>
+				</h1>
+				<p class="page-subtitle">Here’s an overview of today’s activities.</p>
+			</div>
+		</div>
+
+		<!-- Four Distinct Pie / Donut Charts -->
+		<div class="charts-grid">
+			<!-- Chart 1: Gender Distribution (Donut with soft colors) -->
+			<div class="chart-card">
+				<div class="card-header">
+					<div class="card-icon"><i class="fas fa-venus-mars"></i></div>
+					<h3>Patient Gender</h3>
+				</div>
+				<div class="chart-container">
+					<canvas id="genderChart"></canvas>
+				</div>
+				<div class="chart-summary">
+					<span class="total-count">760 total</span>
+					<span class="percentage-info"><i class="fas fa-arrow-up"></i> 54% Female</span>
+				</div>
+			</div>
+
+			<!-- Chart 2: Appointment Status (Pie with vibrant colors) -->
+			<div class="chart-card">
+				<div class="card-header">
+					<div class="card-icon"><i class="fas fa-calendar-check"></i></div>
+					<h3>Appointment Status</h3>
+				</div>
+				<div class="chart-container">
+					<canvas id="appointmentStatusChart"></canvas>
+				</div>
+				<div class="chart-summary">
+					<span class="total-count">410 total</span>
+					<span class="percentage-info"><i class="fas fa-check-circle" style="color:#00d97e;"></i> 44%
+						Completed</span>
+				</div>
+			</div>
+
+			<!-- Chart 3: Department Load (Donut with gradient-like colors) -->
+			<div class="chart-card">
+				<div class="card-header">
+					<div class="card-icon"><i class="fas fa-hospital-user"></i></div>
+					<h3>Department Load</h3>
+				</div>
+				<div class="chart-container">
+					<canvas id="departmentChart"></canvas>
+				</div>
+				<div class="chart-summary">
+					<span class="total-count">575 patients</span>
+					<span class="percentage-info"><i class="fas fa-chart-line"></i> Busiest: General</span>
+				</div>
+			</div>
+
+			<!-- Chart 4: Payment Methods (Pie with bold contrast) -->
+			<div class="chart-card">
+				<div class="card-header">
+					<div class="card-icon"><i class="fas fa-credit-card"></i></div>
+					<h3>Payment Methods</h3>
+				</div>
+				<div class="chart-container">
+					<canvas id="paymentChart"></canvas>
+				</div>
+				<div class="chart-summary">
+					<span class="total-count">960 transactions</span>
+					<span class="percentage-info"><i class="fas fa-coins"></i> 45% Insurance</span>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<script>
+		// Toggle sidebar on mobile
+		document.getElementById('menuToggle').addEventListener('click', function () {
+			document.getElementById('sidebar').classList.toggle('active');
+		});
+
+		// Close sidebar when clicking outside on mobile
+		document.addEventListener('click', function (event) {
+			const sidebar = document.getElementById('sidebar');
+			const menuToggle = document.getElementById('menuToggle');
+			if (window.innerWidth <= 992 && sidebar && menuToggle) {
+				const isClickInsideSidebar = sidebar.contains(event.target);
+				const isClickOnToggle = menuToggle.contains(event.target);
+				if (!isClickInsideSidebar && !isClickOnToggle) {
+					sidebar.classList.remove('active');
+				}
+			}
+		});
+
+		// Initialize Charts after DOM is loaded
+		document.addEventListener('DOMContentLoaded', function () {
+			// Chart 1: Gender Distribution (Donut)
+			const genderCtx = document.getElementById('genderChart').getContext('2d');
+			new Chart(genderCtx, {
+				type: 'doughnut',
+				data: {
+					labels: ['Male', 'Female', 'Other'],
+					datasets: [{
+						data: [320, 410, 30],
+						backgroundColor: ['#2c7be5', '#00d97e', '#b0a4d4'],
+						borderWidth: 0,
+						hoverOffset: 7
+					}]
+				},
+				options: {
+					responsive: true,
+					maintainAspectRatio: false,
+					cutout: '65%',
+					plugins: {
+						legend: {display: false},
+						tooltip: {enabled: true}
+					},
+					elements: {
+						arc: {
+							borderRadius: 8
+						}
+					}
+				}
+			});
+
+			// Chart 2: Appointment Status (Pie)
+			const statusCtx = document.getElementById('appointmentStatusChart').getContext('2d');
+			new Chart(statusCtx, {
+				type: 'pie',
+				data: {
+					labels: ['Confirmed', 'Pending', 'Cancelled', 'Completed'],
+					datasets: [{
+						data: [180, 65, 23, 142],
+						backgroundColor: ['#00d97e', '#ffc107', '#f44336', '#2c7be5'],
+						borderWidth: 2,
+						borderColor: 'white'
+					}]
+				},
+				options: {
+					responsive: true,
+					maintainAspectRatio: false,
+					plugins: {
+						legend: {display: false},
+						tooltip: {enabled: true}
+					}
+				}
+			});
+
+			// Chart 3: Department Load (Donut with multiple segments)
+			const deptCtx = document.getElementById('departmentChart').getContext('2d');
+			new Chart(deptCtx, {
+				type: 'doughnut',
+				data: {
+					labels: ['Cardiology', 'Neurology', 'Pediatrics', 'Orthopedics', 'General'],
+					datasets: [{
+						data: [95, 67, 120, 83, 210],
+						backgroundColor: ['#2c7be5', '#6e8bff', '#00d97e', '#fd7e14', '#e83e8c'],
+						borderWidth: 0,
+						hoverOffset: 7
+					}]
+				},
+				options: {
+					responsive: true,
+					maintainAspectRatio: false,
+					cutout: '55%',
+					plugins: {
+						legend: {display: false},
+						tooltip: {enabled: true}
+					},
+					elements: {
+						arc: {
+							borderRadius: 5
+						}
+					}
+				}
+			});
+
+			// Chart 4: Payment Methods (Pie, with some offset for emphasis)
+			const paymentCtx = document.getElementById('paymentChart').getContext('2d');
+			new Chart(paymentCtx, {
+				type: 'pie',
+				data: {
+					labels: ['Insurance', 'Credit Card', 'Cash', 'Debit Card', 'Online'],
+					datasets: [{
+						data: [430, 210, 95, 140, 85],
+						backgroundColor: ['#2c7be5', '#00d97e', '#ffc107', '#fd7e14', '#6e8bff'],
+						borderWidth: 2,
+						borderColor: 'white',
+						offset: [10, 0, 0, 0, 0]  // slightly explode Insurance slice
+					}]
+				},
+				options: {
+					responsive: true,
+					maintainAspectRatio: false,
+					plugins: {
+						legend: {display: false},
+						tooltip: {enabled: true}
+					}
+				}
+			});
+		});
+
+		// Active menu link handling
+		const menuLinks = document.querySelectorAll('.menu-link');
+		menuLinks.forEach(link => {
+			link.addEventListener('click', function (e) {
+				menuLinks.forEach(item => item.classList.remove('active'));
+				this.classList.add('active');
+			});
+		});
+	</script>
+</body>
+
+</html>
